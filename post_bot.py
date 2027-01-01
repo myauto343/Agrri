@@ -111,8 +111,6 @@ def main():
         f"{topic['tip_ta']}\n\n"
         f"{topic['hashtags']}"
     )
-        f"{topic['hashtags']}"
-    )
 
     result = post_photo_to_fb(photo["urls"]["regular"], caption)
     print("Posted successfully:", result)
