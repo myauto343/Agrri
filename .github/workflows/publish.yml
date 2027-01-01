@@ -1,13 +1,10 @@
-name: AgriWorld Daily Post
+name: Smart Grow Daily Auto-Post
 
 on:
   schedule:
-    - cron: '17 8-22 * * *'
-      timezone: 'Asia/Bahrain'
-  workflow_dispatch:
-
-permissions:
-  contents: write
+    # Runs once daily at 08:00 UTC (11:00 AM Bahrain / 1:30 PM IST)
+    - cron: "0 8 * * *"
+  workflow_dispatch: # Allows manual test runs from the Actions tab
 
 jobs:
   publish:
@@ -20,29 +17,15 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install requests
+        run: pip install requests
 
-      - name: Run AgriWorld post bot
+      - name: Run post bot (Facebook + Instagram)
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
         run: python post_bot.py
-
-      - name: Commit updated posted.json
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f posted.json ]; then
-            git add posted.json
-            if ! git diff --cached --quiet; then
-              git commit -m "Update posted.json"
-              git push
-            fi
-          fi
