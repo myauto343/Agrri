@@ -106,11 +106,11 @@ def main():
         print("No fresh photo found for this run. Exiting cleanly.")
         sys.exit(0)
 
-    photographer = photo.get("user", {}).get("name", "Unsplash")
     caption = (
         f"{topic['tip_en']}\n\n"
         f"{topic['tip_ta']}\n\n"
-        f"Photo: {photographer} (Unsplash)\n"
+        f"{topic['hashtags']}"
+    )
         f"{topic['hashtags']}"
     )
 
