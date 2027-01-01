@@ -73,7 +73,7 @@ TOPICS = [
         "தேனீக்களும் பூச்சிகளும் விவசாயத்தின் நண்பர்கள். தோட்டத்தில் பூச்செடிகளை வளர்ப்பது மகரந்தச் சேர்க்கையை அதிகரிக்கும்.\n\nBees are every farmer's best friend. Planting flowering borders attracts pollinators and boosts vegetable and fruit yields."
     ),
     (
-        "rainwater harvesting farm",
+        "rain farm",
         "மழைநீரை சேமித்து விவசாயத்திற்குப் பயன்படுத்துவது கோடைக்கால வறட்சியைச் சமாளிக்க உதவும் சிறந்த வழி.\n\nCapturing rainwater during wet months prepares your farm for dry seasons and keeps groundwater levels healthy."
     ),
     (
@@ -102,15 +102,21 @@ def fetch_unsplash_image(query: str) -> str:
         raise ValueError("Missing UNSPLASH_ACCESS_KEY environment variable.")
 
     url = "https://api.unsplash.com/photos/random"
-    params = {
-        "query": query,
-        "orientation": "squarish",
-        "client_id": UNSPLASH_ACCESS_KEY,
-    }
-    resp = requests.get(url, params=params, timeout=30)
-    resp.raise_for_status()
-    data = resp.json()
-    return data["urls"]["regular"]
+    for candidate in (query, "farming", "agriculture"):
+        params = {
+            "query": candidate,
+            "orientation": "squarish",
+            "client_id": UNSPLASH_ACCESS_KEY,
+        }
+        resp = requests.get(url, params=params, timeout=30)
+        if resp.status_code == 404:
+            print(f"No Unsplash photo found for '{candidate}', trying fallback...")
+            continue
+        resp.raise_for_status()
+        data = resp.json()
+        return data["urls"]["regular"]
+
+    raise RuntimeError(f"No Unsplash photos found for '{query}' or fallback queries.")
 
 
 def post_to_facebook(image_url: str, caption: str) -> None:
